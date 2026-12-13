@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bambu Kalkulator">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Bambu Kalkulator</title>
+<style>
+:root{--bg:#0b1210;--card:#121c19;--card2:#172521;--line:#263b34;--text:#eef7f2;--muted:#8fa89e;--green:#00ae42;--green2:#37e07a;--amber:#ffb020;--red:#ff5c5c;--radius:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:92px;background-image:radial-gradient(900px 400px at 50% -120px,rgba(0,174,66,.18),transparent 70%)}
+header{padding:22px 18px 10px;display:flex;justify-content:space-between;align-items:center;max-width:680px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--green2),var(--green));display:grid;place-items:center;font-weight:800;color:#04120a;font-size:18px;box-shadow:0 6px 18px rgba(0,174,66,.3)}
+h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.status{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap}
+main{max-width:680px;margin:0 auto;padding:8px 16px 20px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card h2{font-size:14px;margin:0 0 14px;color:#d9eee4;letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:11px;color:var(--muted);margin:0 0 5px 2px;font-weight:600;letter-spacing:.2px}
+input,select{width:100%;background:#0c1512;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:15px;outline:none;appearance:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,174,66,.14)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238fa89e' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.unit{position:relative}
+.unit span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);pointer-events:none}
+.unit input{padding-right:42px}
+.hint{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45}
+.result{background:linear-gradient(145deg,#0c2a1a,#0d1c16);border:1px solid #1e5635;border-radius:20px;padding:18px;margin-bottom:14px}
+.result-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.result-top .lbl{font-size:11px;color:#9bd2b3;text-transform:uppercase;letter-spacing:.8px}
+.big{font-size:34px;font-weight:800;letter-spacing:-1.2px;margin-top:3px;line-height:1}
+.big small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.perpiece{text-align:right;font-size:12px;color:var(--muted)}
+.perpiece b{display:block;color:var(--text);font-size:17px;margin-top:2px}
+.bars{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#07100c;margin-bottom:12px}
+.bars i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;font-size:11px;color:var(--muted)}
+.legend div{display:flex;justify-content:space-between;gap:6px}
+.legend b{color:var(--text);font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+button{font-family:inherit;border:none;border-radius:13px;padding:13px 16px;font-size:14px;font-weight:700;cursor:pointer}
+.primary{width:100%;background:linear-gradient(145deg,var(--green2),var(--green));color:#03130a;box-shadow:0 8px 22px rgba(0,174,66,.25)}
+.secondary{background:#1b2d27;color:var(--text);border:1px solid var(--line)}
+.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-size:12px;padding:9px 12px}
+.danger{background:rgba(255,92,92,.1);color:#ff9a9a;border:1px solid rgba(255,92,92,.3)}
+details{margin-top:4px}
+summary{list-style:none;font-size:12px;color:var(--green2);padding:8px 0;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.spool{background:#0e1815;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px}
+.spool-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.spool-name{font-size:14px;font-weight:700}
+.spool-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.progress{height:7px;border-radius:99px;background:#07100c;margin:10px 0 6px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:99px}
+.progress.low i{background:linear-gradient(90deg,#ff8a00,var(--amber))}
+.spool-foot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
+.linkbtn{background:none;border:none;color:var(--green2);font-size:11px;padding:2px;font-weight:600}
+.price-table{width:100%;border-collapse:collapse;font-size:12px}
+.price-table th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:0 4px 7px}
+.price-table td{padding:4px;border-top:1px solid var(--line)}
+.price-table input{padding:9px;font-size:13px;border-radius:9px}
+.price-table td:first-child{font-weight:600;font-size:12px;padding-left:6px}
+.price-table .pw{width:74px}
+.badge{font-size:9px;background:rgba(255,176,32,.12);color:var(--amber);border:1px solid rgba(255,176,32,.3);border-radius:99px;padding:2px 6px;margin-left:5px;vertical-align:middle}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#dfffe9;color:#052012;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,18,16,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 10px calc(7px + env(safe-area-inset-bottom));z-index:50}
+.navin{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.navbtn{background:none;border:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border-radius:11px;font-weight:600}
+.navbtn.active{color:var(--green2);background:rgba(0,174,66,.08)}
+.navbtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0}
+.switch input{display:none}
+.toggle{width:46px;height:27px;background:#263b34;border-radius:99px;position:relative;transition:.2s;flex:0 0 auto}
+.toggle:after{content:"";position:absolute;width:21px;height:21px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s}
+.switch input:checked + .toggle{background:var(--green)}
+.switch input:checked + .toggle:after{left:22px}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:18px 0}
+.formbox{background:#0e1815;border:1px dashed var(--line);border-radius:14px;padding:13px;margin-top:12px}
+.history{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.history b{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">B</div><div><h1>Bambu Kalkulator</h1><div class="sub">X1C · Material · Strom · 3DLac</div></div></div>
+  <div class="status" id="updateStatus">lokal</div>
+</header>
+
+<main>
+  <section id="tab-calc">
+    <div class="card">
+      <h2>Teil kalkulieren</h2>
+      <div class="field">
+        <label>Material</label>
+        <select id="material"></select>
+      </div>
+      <div class="row">
+        <div class="field"><label>Gewicht</label><div class="unit"><input id="grams" type="number" inputmode="decimal" value="100" min="0" step="1"><span>g</span></div></div>
+        <div class="field"><label>Anzahl</label><div class="unit"><input id="qty" type="number" inputmode="numeric" value="1" min="1" step="1"><span>Stk</span></div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Druckzeit</label><div class="unit"><input id="hours" type="number" inputmode="decimal" value="4" min="0" step="0.1"><span>h</span></div></div>
+        <div class="field"><label>&nbsp;</label><div class="unit"><input id="minutes" type="number" inputmode="numeric" value="0" min="0" max="59" step="1"><span>min</span></div></div>
+      </div>
+      <div class="field">
+        <label>Spule aus Lager <span style="font-weight:400">(optional)</span></label>
+        <select id="spoolSelect"><option value="">Materialpreis verwenden</option></select>
+      </div>
+      <div class="row">
+        <div class="field"><label>3DLac-Anwendungen</label><div class="unit"><input id="adhesiveUse" type="number" inputmode="decimal" value="1" min="0" step="0.5"><span>x</span></div></div>
+        <div class="field"><label>Ausschuss</label><div class="unit"><input id="failure" type="number" inputmode="decimal" value="5" min="0" max="90" step="1"><span>%</span></div></div>
+      </div>
+      <details>
+        <summary>+ Arbeitszeit, Marge und Verschleiß</summary>
+        <div class="row" style="margin-top:8px">
+          <div class="field"><label>Arbeitszeit</label><div class="unit"><input id="laborMin" type="number" inputmode="decimal" value="5" min="0" step="1"><span>min</span></div></div>
+          <div class="field"><label>Stundensatz</label><div class="unit"><input id="hourly" type="number" inputmode="decimal" value="25" min="0" step="1"><span>€/h</span></div></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Marge</label><div class="unit"><input id="margin" type="number" inputmode="decimal" value="30" min="0" step="1"><span>%</span></div></div>
+          <div class="field"><label>Verschleiß</label><div class="unit"><input id="wear" type="number" inputmode="decimal" value="0.05" min="0" step="0.01"><span>€/h</span></div></div>
+        </div>
+        <div class="hint">Der Materialpreis kommt aus der gewählten Spule oder aus den Materialeinstellungen. Strompreis und 3DLac-Preis stellst du unter „Preise“ ein.</div>
+      </details>
+    </div>
+
+    <div class="result">
+      <div class="result-top">
+        <div><div class="lbl">Verkaufspreis gesamt</div><div class="big" id="salePrice">0,00 €</div></div>
+        <div class="perpiece">pro Stück<b id="piecePrice">0,00 €</b></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <button class="primary" id="saveBtn">Auftrag speichern & Lager abziehen</button>
+    <div style="height:10px"></div>
+    <div class="card" id="historyCard">
+      <h2>Letzte Kalkulationen</h2>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <section id="tab-stock" class="hidden">
+    <div class="card">
+      <h2>Filament-Spulen <button class="ghost" id="addSpoolBtn">+ Spule</button></h2>
+      <div id="spoolList"></div>
+      <div class="formbox hidden" id="spoolForm">
+        <div class="field"><label>Name</label><input id="newSpoolName" placeholder="z. B. PLA Basic Schwarz"></div>
+        <div class="row">
+          <div class="field"><label>Material</label><select id="newSpoolMaterial"></select></div>
+          <div class="field"><label>Preis pro kg</label><div class="unit"><input id="newSpoolPrice" type="number" inputmode="decimal" value="22.99" step="0.01"><span>€</span></div></div>
+        </div>
+        <div class="field"><label>Restmenge</label><div class="unit"><input id="newSpoolRemaining" type="number" inputmode="numeric" value="1000" step="1"><span>g</span></div></div>
+        <button class="secondary" id="saveSpoolBtn" style="width:100%">Spule hinzufügen</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3DLac Sprühkleber</h2>
+      <div class="spool">
+        <div class="spool-head"><div><div class="spool-name">3DLac 400 ml</div><div class="spool-meta" id="adhMeta">350 Anwendungen übrig</div></div><div style="font-size:17px;font-weight:800" id="adhCount">350</div></div>
+        <div class="progress" id="adhBarWrap"><i id="adhBar" style="width:100%"></i></div>
+        <div class="spool-foot"><span id="adhValue">ca. 8,49 € pro Flasche</span><button class="linkbtn" id="refillAdh">Flasche +</button></div>
+      </div>
+      <div class="hint">Beim Speichern eines Auftrags werden die Anwendungen automatisch abgezogen. Eine neue Flasche setzt den Zähler auf die eingestellte Anzahl Anwendungen.</div>
+    </div>
+
+    <div class="card">
+      <h2>Verbrauch insgesamt</h2>
+      <div id="stats"></div>
+    </div>
+  </section>
+
+  <section id="tab-prices" class="hidden">
+    <div class="card">
+      <h2>Preise & Profile</h2>
+      <div class="switch"><div><div style="font-size:13px;font-weight:700">Automatische Updates</div><div class="hint" style="margin:0">Prüft beim Start die Serverpreise</div></div><input type="checkbox" id="autoUpdate" checked><label class="toggle" for="autoUpdate"></label></div>
+      <div style="display:flex;gap:8px;margin:10px 0 4px"><button class="secondary" id="refreshBtn" style="flex:1">Jetzt aktualisieren</button><button class="ghost" id="resetBtn">Zurücksetzen</button></div>
+      <div class="hint" id="priceStatus">Noch nicht mit Serverpreisen abgeglichen.</div>
+    </div>
+
+    <div class="card">
+      <h2>Materialien</h2>
+      <table class="price-table"><thead><tr><th>Material</th><th>€/kg</th><th>Leistung</th></tr></thead><tbody id="materialPrices"></tbody></table>
+      <div class="hint">Geänderte Werte werden als manuell markiert und bei automatischen Updates nicht überschrieben.</div>
+    </div>
+
+    <div class="card">
+      <h2>Allgemein</h2>
+      <div class="row">
+        <div class="field"><label>Strompreis</label><div class="unit"><input id="priceElectricity" type="number" inputmode="decimal" step="0.001"><span>€/kWh</span></div></div>
+        <div class="field"><label>Verschleiß</label><div class="unit"><input id="priceWear" type="number" inputmode="decimal" step="0.01"><span>€/h</span></div></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>3DLac Flasche</label><div class="unit"><input id="priceAdhesive" type="number" inputmode="decimal" step="0.01"><span>€</span></div></div>
+        <div class="field"><label>Anwendungen</label><div class="unit"><input id="priceApplications" type="number" inputmode="numeric" step="1"><span>x</span></div></div>
+      </div>
+      <div class="hint" id="sourceInfo"></div>
+    </div>
+
+    <div class="card">
+      <h2>Über diese App</h2>
+      <div class="hint" style="font-size:11px">Persönlicher Bambu-Kalkulator für iPhone. Alle Daten bleiben auf dem Gerät. Automatische Preisupdates funktionieren, sobald die App über einen Webserver mit einer aktuellen <b>prices.json</b> läuft. Die mitgelieferten Preise sind Startwerte und können jederzeit manuell geändert werden.</div>
+    </div>
+  </section>
+</main>
+
+<nav><div class="navin">
+  <button class="navbtn active" data-tab="calc"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h.01M8 16h2M12 16h2M16 16h.01"/></svg>Rechner</button>
+  <button class="navbtn" data-tab="stock"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>Lager</button>
+  <button class="navbtn" data-tab="prices"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.2c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg>Preise</button>
+</div></nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'bambu_kalkulator_v1';
+const DEFAULTS = {
+  version: 2,
+  updated: '2026-12-13',
+  source: 'Bambu Lab EU Store, 3DJake AT',
+  electricityPrice: 0.28,
+  wearPerHour: 0.05,
+  adhesive: {name:'3DLac 400 ml', bottlePrice:8.49, applicationsPerBottle:350},
+  materials: [
+    {id:'pla_basic', name:'PLA Basic', pricePerKg:22.99, powerW:105},
+    {id:'pla_matte', name:'PLA Matte', pricePerKg:22.99, powerW:105},
+    {id:'petg_hf', name:'PETG HF', pricePerKg:22.99, powerW:120},
+    {id:'abs', name:'ABS', pricePerKg:24.99, powerW:150},
+    {id:'pc', name:'PC', pricePerKg:29.99, powerW:135},
+    {id:'pla_cf', name:'PLA-CF', pricePerKg:26.99, powerW:110},
+    {id:'petg_cf', name:'PETG-CF', pricePerKg:32.99, powerW:125}
+  ]
+};
+
+let state = load();
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(!s.prices || !s.prices.materials) throw 0;
+      return s;
+    }
+  } catch(e){}
+  return {
+    prices: JSON.parse(JSON.stringify(DEFAULTS)),
+    overrides: [],
+    spools: [
+      {id:uid(), name:'PLA Basic Schwarz', materialId:'pla_basic', remaining:1000, initial:1000, pricePerKg:22.99}
+    ],
+    adhesiveRemaining: 350,
+    settings: {autoUpdate:true},
+    history: []
+  };
+}
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function eur(n){ return new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'}).format(isFinite(n)?n:0); }
+function num(v){ const n = parseFloat(String(v).replace(',','.')); return isFinite(n)?n:0; }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+
+function materialById(id){ return state.prices.materials.find(m=>m.id===id) || state.prices.materials[0]; }
+
+function renderMaterialSelect(){
+  const sel = document.getElementById('material');
+  const old = sel.value;
+  sel.innerHTML = state.prices.materials.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  if(old) sel.value = old;
+}
+
+function renderSpoolSelect(){
+  const sel = document.getElementById('spoolSelect');
+  const mat = document.getElementById('material').value;
+  const old = sel.value;
+  const list = state.spools.filter(s=>s.remaining>0 && (!mat || s.materialId===mat));
+  sel.innerHTML = '<option value="">Materialpreis verwenden</option>' + list.map(s=>`<option value="${s.id}">${s.name} · ${Math.round(s.remaining)} g</option>`).join('');
+  if(old && list.some(s=>s.id===old)) sel.value = old;
+}
+
+function calc(){
+  const mat = materialById(document.getElementById('material').value);
+  const qty = Math.max(1, Math.round(num(document.getElementById('qty').value)||1));
+  const grams = Math.max(0, num(document.getElementById('grams').value)) * qty;
+  const hours = Math.max(0, num(document.getElementById('hours').value)) + Math.max(0, num(document.getElementById('minutes').value))/60;
+  const failure = Math.min(90, Math.max(0, num(document.getElementById('failure').value)))/100;
+  const laborMin = Math.max(0, num(document.getElementById('laborMin').value)) * qty;
+  const hourly = Math.max(0, num(document.getElementById('hourly').value));
+  const margin = Math.max(0, num(document.getElementById('margin').value))/100;
+  const wearRate = Math.max(0, num(document.getElementById('wear').value));
+  const adhesiveUse = Math.max(0, num(document.getElementById('adhesiveUse').value)) * qty;
+
+  const spoolId = document.getElementById('spoolSelect').value;
+  const spool = state.spools.find(s=>s.id===spoolId);
+  const priceKg = spool ? spool.pricePerKg : mat.pricePerKg;
+
+  const filament = grams/1000 * priceKg;
+  const electricity = mat.powerW/1000 * hours * state.prices.electricityPrice;
+  const adhesive = adhesiveUse * (state.prices.adhesive.bottlePrice / Math.max(1,state.prices.adhesive.applicationsPerBottle));
+  const wear = hours * wearRate;
+  const base = filament + electricity + adhesive + wear;
+  const failureCost = base * (1/Math.max(0.1,1-failure) - 1);
+  const labor = laborMin/60 * hourly;
+  const cost = base + failureCost + labor;
+  const sale = cost * (1+margin);
+
+  document.getElementById('salePrice').textContent = eur(sale);
+  document.getElementById('piecePrice').textContent = eur(sale/qty);
+
+  const cols = ['#37e07a','#45b7ff','#ffb020','#b58cff','#ff7b7b','#8fa89e'];
+  const parts = [
+    ['Material', filament], ['Strom', electricity], ['3DLac', adhesive],
+    ['Verschleiß', wear], ['Ausschuss', failureCost], ['Arbeit', labor]
+  ];
+  const total = parts.reduce((a,p)=>a+p[1],0)||1;
+  document.getElementById('bars').innerHTML = parts.map((p,i)=>`<i style="width:${p[1]/total*100}%;background:${cols[i]}"></i>`).join('');
+  document.getElementById('legend').innerHTML = parts.map((p,i)=>`<div><span><span class="dot" style="background:${cols[i]}"></span>${p[0]}</span><b>${eur(p[1])}</b></div>`).join('');
+
+  return {mat, qty, grams, hours, adhesiveUse, priceKg, filament, electricity, adhesive, wear, failureCost, labor, cost, sale, spool};
+}
+
+function renderStock(){
+  const list = document.getElementById('spoolList');
+  if(!state.spools.length){ list.innerHTML = '<div class="empty">Noch keine Spulen angelegt.</div>'; }
+  else {
+    list.innerHTML = state.spools.map(s=>{
+      const pct = Math.max(0, Math.min(100, s.remaining/Math.max(1,s.initial)*100));
+      return `<div class="spool">
+        <div class="spool-head"><div><div class="spool-name">${escapeHtml(s.name)}</div><div class="spool-meta">${materialById(s.materialId).name} · ${eur(s.pricePerKg)}/kg</div></div><div style="font-weight:800;font-size:15px">${Math.round(s.remaining)} g</div></div>
+        <div class="progress ${pct<15?'low':''}"><i style="width:${pct}%"></i></div>
+        <div class="spool-foot"><span>${Math.round(pct)}% von ${Math.round(s.initial)} g</span><span><button class="linkbtn" onclick="editSpool('${s.id}')">Bearbeiten</button> · <button class="linkbtn" style="color:#ff9a9a" onclick="deleteSpool('${s.id}')">Löschen</button></span></div>
+      </div>`;
+    }).join('');
+  }
+
+  const pct = Math.max(0, Math.min(100, state.adhesiveRemaining/Math.max(1,state.prices.adhesive.applicationsPerBottle)*100));
+  document.getElementById('adhCount').textContent = Math.round(state.adhesiveRemaining);
+  document.getElementById('adhMeta').textContent = `${Math.round(state.adhesiveRemaining)} Anwendungen übrig`;
+  document.getElementById('adhBar').style.width = pct+'%';
+  document.getElementById('adhBarWrap').classList.toggle('low', pct<15);
+  document.getElementById('adhValue').textContent = 'ca. ' + eur(state.prices.adhesive.bottlePrice) + ' pro Flasche';
+
+  const totalRemaining = state.spools.reduce((a,s)=>a+s.remaining,0);
+  document.getElementById('stats').innerHTML = `
+    <div class="history"><span>Spulen im Lager</span><b>${state.spools.length}</b></div>
+    <div class="history"><span>Filament gesamt</span><b>${(totalRemaining/1000).toFixed(2)} kg</b></div>
+    <div class="history"><span>3DLac übrig</span><b>${Math.round(state.adhesiveRemaining)} Anwendungen</b></div>
+    <div class="history" style="border:none"><span>Gespeicherte Aufträge</span><b>${state.history.length}</b></div>`;
+}
+
+function renderPrices(){
+  document.getElementById('materialPrices').innerHTML = state.prices.materials.map(m=>{
+    const pOv = state.overrides.includes(`materials.${m.id}.pricePerKg`);
+    const wOv = state.overrides.includes(`materials.${m.id}.powerW`);
+    return `<tr><td>${m.name}${pOv||wOv?'<span class="badge">manuell</span>':''}</td>
+      <td><input type="number" step="0.01" value="${m.pricePerKg}" onchange="setMaterialPrice('${m.id}',this.value)"></td>
+      <td><input class="pw" type="number" step="1" value="${m.powerW}" onchange="setMaterialPower('${m.id}',this.value)"> W</td></tr>`;
+  }).join('');
+  document.getElementById('priceElectricity').value = state.prices.electricityPrice;
+  document.getElementById('priceWear').value = state.prices.wearPerHour;
+  document.getElementById('priceAdhesive').value = state.prices.adhesive.bottlePrice;
+  document.getElementById('priceApplications').value = state.prices.adhesive.applicationsPerBottle;
+  document.getElementById('sourceInfo').textContent = `Quelle: ${state.prices.source || 'eigene Werte'} · Stand ${state.prices.updated || '—'}`;
+  document.getElementById('autoUpdate').checked = !!state.settings.autoUpdate;
+  document.getElementById('updateStatus').textContent = state.prices.updated ? 'Stand ' + state.prices.updated.slice(5) : 'lokal';
+}
+
+function renderHistory(){
+  const el = document.getElementById('history');
+  if(!state.history.length){ el.innerHTML = '<div class="empty">Noch keine Aufträge gespeichert.</div>'; return; }
+  el.innerHTML = state.history.slice(0,8).map(h=>`<div class="history"><span>${escapeHtml(h.name)} · ${h.qty} Stk · ${new Date(h.date).toLocaleDateString('de-AT')}</span><b>${eur(h.sale)}</b></div>`).join('');
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function addOverride(key){ if(!state.overrides.includes(key)) state.overrides.push(key); }
+
+window.setMaterialPrice = function(id,v){
+  const m = materialById(id); m.pricePerKg = Math.max(0,num(v)); addOverride(`materials.${id}.pricePerKg`); save(); renderPrices(); calc();
+};
+window.setMaterialPower = function(id,v){
+  const m = materialById(id); m.powerW = Math.max(0,num(v)); addOverride(`materials.${id}.powerW`); save(); renderPrices(); calc();
+};
+
+document.getElementById('priceElectricity').addEventListener('change', e=>{ state.prices.electricityPrice=Math.max(0,num(e.target.value)); addOverride('electricityPrice'); save(); calc(); renderPrices(); });
+document.getElementById('priceWear').addEventListener('change', e=>{ state.prices.wearPerHour=Math.max(0,num(e.target.value)); addOverride('wearPerHour'); save(); calc(); renderPrices(); });
+document.getElementById('priceAdhesive').addEventListener('change', e=>{ state.prices.adhesive.bottlePrice=Math.max(0,num(e.target.value)); addOverride('adhesive.bottlePrice'); save(); renderPrices(); calc(); });
+document.getElementById('priceApplications').addEventListener('change', e=>{ state.prices.adhesive.applicationsPerBottle=Math.max(1,num(e.target.value)); addOverride('adhesive.applicationsPerBottle'); save(); renderPrices(); renderStock(); calc(); });
+
+document.getElementById('autoUpdate').addEventListener('change', e=>{ state.settings.autoUpdate=e.target.checked; save(); });
+
+async function checkPrices(force=false){
+  const st = document.getElementById('priceStatus');
+  if(!force && !state.settings.autoUpdate) return;
+  const lastKey='bambu_last_check';
+  const last = parseInt(localStorage.getItem(lastKey)||'0');
+  if(!force && Date.now()-last < 6*3600*1000) return;
+  try {
+    st.textContent = 'Prüfe Serverpreise …';
+    const res = await fetch('prices.json?t='+Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const remote = await res.json();
+    if(!remote.materials) throw new Error('Format');
+    mergeRemote(remote);
+    localStorage.setItem(lastKey, String(Date.now()));
+    state.prices.updated = remote.updated || state.prices.updated;
+    state.prices.source = remote.source || state.prices.source;
+    state.prices.version = remote.version || state.prices.version;
+    save(); renderAll();
+    st.textContent = `Aktualisiert am ${new Date().toLocaleString('de-AT')}. Manuelle Werte bleiben erhalten.`;
+    if(force) toast('Preise aktualisiert');
+  } catch(err){
+    st.textContent = 'Serverpreise nicht erreichbar. Es gelten die lokal gespeicherten Werte.';
+    if(force) toast('Keine Verbindung zu prices.json');
+  }
+}
+
+function mergeRemote(remote){
+  for(const rm of remote.materials||[]){
+    const m = state.prices.materials.find(x=>x.id===rm.id);
+    if(!m) continue;
+    if(!state.overrides.includes(`materials.${m.id}.pricePerKg`) && rm.pricePerKg!=null) m.pricePerKg=rm.pricePerKg;
+    if(!state.overrides.includes(`materials.${m.id}.powerW`) && rm.powerW!=null) m.powerW=rm.powerW;
+  }
+  if(!state.overrides.includes('electricityPrice') && remote.electricityPrice!=null) state.prices.electricityPrice=remote.electricityPrice;
+  if(!state.overrides.includes('wearPerHour') && remote.wearPerHour!=null) state.prices.wearPerHour=remote.wearPerHour;
+  if(remote.adhesive){
+    if(!state.overrides.includes('adhesive.bottlePrice') && remote.adhesive.bottlePrice!=null) state.prices.adhesive.bottlePrice=remote.adhesive.bottlePrice;
+    if(!state.overrides.includes('adhesive.applicationsPerBottle') && remote.adhesive.applicationsPerBottle!=null) state.prices.adhesive.applicationsPerBottle=remote.adhesive.applicationsPerBottle;
+  }
+}
+
+document.getElementById('refreshBtn').addEventListener('click', ()=>checkPrices(true));
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm('Alle manuellen Preise zurücksetzen?')) return;
+  state.overrides=[]; save(); renderAll(); toast('Manuelle Werte zurückgesetzt');
+});
+
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const r = calc();
+  if(r.spool){
+    if(r.spool.remaining < r.grams){ toast('Nicht genug Filament auf dieser Spule'); return; }
+    r.spool.remaining -= r.grams;
+  }
+  state.adhesiveRemaining = Math.max(0, state.adhesiveRemaining - r.adhesiveUse);
+  state.history.unshift({name:r.mat.name, qty:r.qty, grams:r.grams, sale:r.sale, date:new Date().toISOString()});
+  state.history = state.history.slice(0,30);
+  save(); renderStock(); renderHistory(); renderSpoolSelect();
+  toast('Auftrag gespeichert');
+});
+
+document.getElementById('addSpoolBtn').addEventListener('click', ()=>{
+  document.getElementById('spoolForm').classList.toggle('hidden');
+});
+document.getElementById('saveSpoolBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('newSpoolName').value.trim();
+  if(!name){ toast('Bitte einen Namen eingeben'); return; }
+  const matId = document.getElementById('newSpoolMaterial').value;
+  const rem = Math.max(0,num(document.getElementById('newSpoolRemaining').value));
+  const price = Math.max(0,num(document.getElementById('newSpoolPrice').value));
+  state.spools.push({id:uid(), name, materialId:matId, remaining:rem, initial:rem, pricePerKg:price});
+  document.getElementById('newSpoolName').value='';
+  document.getElementById('spoolForm').classList.add('hidden');
+  save(); renderStock(); renderSpoolSelect(); toast('Spule hinzugefügt');
+});
+window.editSpool = function(id){
+  const s = state.spools.find(x=>x.id===id); if(!s) return;
+  const v = prompt('Restmenge in Gramm:', Math.round(s.remaining));
+  if(v===null) return;
+  s.remaining = Math.max(0,num(v)); if(s.remaining>s.initial) s.initial=s.remaining;
+  save(); renderStock(); renderSpoolSelect(); calc();
+};
+window.deleteSpool = function(id){
+  if(!confirm('Spule wirklich löschen?')) return;
+  state.spools = state.spools.filter(x=>x.id!==id);
+  save(); renderStock(); renderSpoolSelect(); calc();
+};
+document.getElementById('refillAdh').addEventListener('click', ()=>{
+  state.adhesiveRemaining = state.prices.adhesive.applicationsPerBottle;
+  save(); renderStock(); toast('3DLac Flasche aufgefüllt');
+});
+
+function renderAll(){
+  renderMaterialSelect();
+  renderSpoolSelect();
+  renderPrices();
+  renderStock();
+  renderHistory();
+  calc();
+}
+
+document.querySelectorAll('.navbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['calc','stock','prices'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden', t!==btn.dataset.tab));
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+document.getElementById('material').addEventListener('change', ()=>{ renderSpoolSelect(); calc(); });
+['grams','qty','hours','minutes','adhesiveUse','failure','laborMin','hourly','margin','wear','spoolSelect'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calc);
+  document.getElementById(id).addEventListener('change', calc);
+});
+
+// populate new spool material select
+const nsm = document.getElementById('newSpoolMaterial');
+nsm.innerHTML = state.prices.materials.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+
+renderAll();
+if(state.settings.autoUpdate) setTimeout(()=>checkPrices(false), 500);
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>

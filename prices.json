@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "updated": "2026-12-13",
+  "source": "Bambu Lab EU Store / 3DJake AT",
+  "electricityPrice": 0.28,
+  "wearPerHour": 0.05,
+  "adhesive": {
+    "name": "3DLac 400 ml",
+    "bottlePrice": 8.49,
+    "applicationsPerBottle": 350
+  },
+  "materials": [
+    {
+      "id": "pla_basic",
+      "name": "PLA Basic",
+      "pricePerKg": 22.99,
+      "powerW": 105
+    },
+    {
+      "id": "pla_matte",
+      "name": "PLA Matte",
+      "pricePerKg": 22.99,
+      "powerW": 105
+    },
+    {
+      "id": "petg_hf",
+      "name": "PETG HF",
+      "pricePerKg": 22.99,
+      "powerW": 120
+    },
+    {
+      "id": "abs",
+      "name": "ABS",
+      "pricePerKg": 24.99,
+      "powerW": 150
+    },
+    {
+      "id": "pc",
+      "name": "PC",
+      "pricePerKg": 29.99,
+      "powerW": 135
+    },
+    {
+      "id": "pla_cf",
+      "name": "PLA-CF",
+      "pricePerKg": 26.99,
+      "powerW": 110
+    },
+    {
+      "id": "petg_cf",
+      "name": "PETG-CF",
+      "pricePerKg": 32.99,
+      "powerW": 125
+    }
+  ]
+}
